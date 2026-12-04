@@ -842,6 +842,9 @@ Inside a view template, `$this->csrf` renders the classic no-JS `<form>` half of
 
 That is the sign-out form of the bakery's `views/_Backoffice.php`; `field()` renders the hidden input.
 
+A view rendered outside a page request, such as a live component's over its WebSocket, has a token once
+`$csrf->adopt($req)` took the request's cookie token; Io Live does that for its connections.
+
 The AJAX/`fetch()` half needs no app code at all if you're loading
 [`io.js`](#views) (see `$this->ioJsTag()` in [Views](#views)): it patches `fetch()`
 itself so every same-origin `POST`/`PUT`/`PATCH`/`DELETE` call automatically carries the header, reading

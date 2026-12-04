@@ -169,6 +169,23 @@ final class CsrfTest extends TestCase
         $this->assertTrue(Csrf::isValidToken($res->queuedCookie('csrf_token'), 'new-sign-in'));
     }
 
+    public function testAdoptTakesTheCookieTokenOfTheSignInAndSetsNoCookie(): void
+    {
+        $token = Csrf::generateToken('sign-in');
+        $req = $this->captureRequest();
+        $req->cookies['csrf_token'] = $token;
+        $req->principal = [SignOuts::CLAIM => 'sign-in'];
+        $req->principalFromCookie = true;
+        $csrf = new Csrf();
+        $csrf->adopt($req);
+        $this->assertSame($token, $csrf->token());
+
+        // A token of another sign-in is none
+        $req->principal = [SignOuts::CLAIM => 'other'];
+        $csrf->adopt($req);
+        $this->assertSame('', $csrf->token());
+    }
+
     public function testAJwtCookieAndABearerPrincipalKeepTheirBinding(): void
     {
         App::create()->configure(function (JWTOptions $opts) {

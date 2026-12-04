@@ -57,6 +57,18 @@ class Csrf
     }
 
     /**
+     * Takes the request's still-valid cookie token as its token, sets no cookie: for a request that answers with
+     * no page of its own but renders forms, such as a WebSocket's. Without one, token() is ''.
+     */
+    public function adopt(Request $req): void
+    {
+        $opts = App::getConfig(CsrfOptions::class);
+        $existing = $req->cookies[$opts->cookieName] ?? null;
+        $valid = isset($opts->secret) && self::isValidToken($existing, self::session($req));
+        $this->currentToken->set($valid ? $existing : null);
+    }
+
+    /**
      * A response that signs someone in or out (it sets JWTOptions::$cookieName) also gets a CSRF token for that new
      * session: the old one is bound to the old session, and a fetch() right after a login would otherwise get a 403.
      * ponytail: a page rendered into that same response still embeds the old token; a login answers with a redirect.
