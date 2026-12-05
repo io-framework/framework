@@ -124,19 +124,27 @@ final readonly class Row
     }
 
     /**
-     * A nested list of objects, one Row each.
+     * A nested list of objects, one Row each. With $nulls, a null in the list stays null: a row of slots, some empty.
      *
-     * @return list<self>
+     * @return ($nulls is true ? list<self|null> : list<self>)
      */
-    public function rows(string $key): array
+    public function rows(string $key, bool $nulls = false): array
     {
         $value = $this->value($key);
         if (!is_array($value) || !array_is_list($value)) {
             throw self::wrong($key, 'a list', $value);
         }
+
         $rows = [];
         foreach ($value as $index => $item) {
-            $rows[] = is_array($item) ? new self($item) : throw self::wrong("$key.$index", 'an array', $item);
+            if ($nulls && $item === null) {
+                $rows[] = null;
+                continue;
+            }
+            if (!is_array($item)) {
+                throw self::wrong("$key.$index", 'an array', $item);
+            }
+            $rows[] = new self($item);
         }
         return $rows;
     }

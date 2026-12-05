@@ -23,6 +23,7 @@ final class RowTest extends TestCase
             'none' => null,
             'address' => ['city' => 'Bonn'],
             'lines' => [['product' => 1], ['product' => 2]],
+            'slots' => [['name' => 'Piano'], null],
             'tags' => ['x', 'y'],
             'name' => ['en' => 'Bread', 'de' => 'Brot'],
         ]);
@@ -60,6 +61,14 @@ final class RowTest extends TestCase
         $this->assertSame(7, $row->nullableInt('id'));
     }
 
+    public function testRowsWithNullsKeepTheGaps(): void
+    {
+        $slots = self::row()->rows('slots', nulls: true);
+
+        $this->assertSame('Piano', $slots[0]?->string('name'));
+        $this->assertNull($slots[1]);
+    }
+
     /** @return iterable<string, array{\Closure(Row): mixed, string}> */
     public static function broken(): iterable
     {
@@ -73,6 +82,7 @@ final class RowTest extends TestCase
         yield 'scalar for row' => [fn (Row $row) => $row->row('code'), "Row value 'code' is not an array, string found."];
         yield 'object for rows' => [fn (Row $row) => $row->rows('address'), "Row value 'address' is not a list, array found."];
         yield 'scalar in rows' => [fn (Row $row) => $row->rows('tags'), "Row value 'tags.0' is not an array, string found."];
+        yield 'null in rows' => [fn (Row $row) => $row->rows('slots'), "Row value 'slots.1' is not an array, null found."];
         yield 'wrong list item' => [fn (Row $row) => $row->list('tags', 'int'), "Row value '0' is not an int, string found."];
         yield 'list for map' => [fn (Row $row) => $row->map('tags', 'string'), "Row value 'tags' is not an object, array found."];
         yield 'wrong nullable' => [fn (Row $row) => $row->nullableInt('code'), "Row value 'code' is not an int, string found."];

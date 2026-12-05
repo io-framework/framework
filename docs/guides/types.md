@@ -116,7 +116,7 @@ return new Order(
 | `enum($key, Status::class)` | the backed enum case the value names |
 | `nullableInt()`, `nullableString()`, `nullableFloat()`, `nullableBool()`, `nullableEnum()`, `nullableRow()` | the same, or null for a null value or a missing key |
 | `row($key)` | a nested object as a `Row` |
-| `rows($key)` | a nested list of objects, `list<Row>` |
+| `rows($key)` | a nested list of objects, `list<Row>`; with `nulls: true` a null item stays null, `list<?Row>` |
 | `list($key, 'string')` | a nested list of `int`, `string`, `float` or `bool` values |
 | `map($key, 'string')` | a nested object of such values by string key |
 | `has($key)` | whether the key exists |
