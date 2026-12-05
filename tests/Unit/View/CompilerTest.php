@@ -92,6 +92,18 @@ final class CompilerTest extends TestCase
         );
     }
 
+    public function testAConditionWithAPercentSignStaysAsItIs(): void
+    {
+        $this->assertSame(
+            '<i class="<?php echo \\Io\\classes([($n % 4 === 0) ? \'bar\' : \'\']) ?>">',
+            (new Compiler('<i @class.bar="$n % 4 === 0">'))->compile(),
+        );
+        $this->assertSame(
+            '<i class="<?php ob_start() ?>cell<?php echo \\Io\\classes((string) ob_get_clean(), [($n % 4 === 0) ? \'bar\' : \'\']) ?>">',
+            (new Compiler('<i class="cell" @class.bar="$n % 4 === 0">'))->compile(),
+        );
+    }
+
     public function testACompiledViewImportsItsUseAndClassesOnItsFirstLine(): void
     {
         $php = View::compile("@use (Io\\Html)\n<p>{{ classes('a', ['b' => true]) }} {{ new Html('<i>') }}</p>", '/v.php');

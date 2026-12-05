@@ -532,15 +532,16 @@ class Compiler
             // With the spaces before it: no gaps left in the tag
             $this->found[$i] = ['code' => '', 'from' => $item['start'] - strspn(strrev(substr($this->source, 0, $item['start'])), " \t")] + $item;
         }
-        $call = '\\Io\\classes(%s[' . implode(', ', $conditions) . '])';
+        // The conditions are the template's PHP: concatenated, never a format string, so a % in them stays as it is
+        $toggled = '[' . implode(', ', $conditions) . '])';
         if ($classes === []) {
-            $this->found[$first]['code'] = ' class="<?php echo ' . sprintf($call, '') . ' ?>"';
+            $this->found[$first]['code'] = ' class="<?php echo \\Io\\classes(' . $toggled . ' ?>"';
             return;
         }
         // The attribute's value, {{ }} and PHP in it included, is caught and goes through classes() with the rest
         [, $from, $to] = $classes[0];
         $this->found[] = ['kind' => 'insert', 'start' => $at + $from, 'end' => $at + $from, 'code' => '<?php ob_start() ?>'];
-        $this->found[] = ['kind' => 'insert', 'start' => $at + $to, 'end' => $at + $to, 'code' => '<?php echo ' . sprintf($call, '(string) ob_get_clean(), ') . ' ?>'];
+        $this->found[] = ['kind' => 'insert', 'start' => $at + $to, 'end' => $at + $to, 'code' => '<?php echo \\Io\\classes((string) ob_get_clean(), ' . $toggled . ' ?>'];
     }
 
     /**
